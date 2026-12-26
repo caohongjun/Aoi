@@ -69,10 +69,11 @@ struct HomeView: View {
         .background(Color.ink.ignoresSafeArea())
         .statusBarHidden()
         .sheet(item: $panel) { selected in
-            PanelView(panel: selected, store: store, season: season)
+            PanelView(panel: selected, store: store, season: season, goal: $goal)
         }
         .sheet(isPresented: $store.showReward) {
-            RewardView(fragments: store.fragments)
+            RewardView(fragments: store.fragments,
+                       newChapter: season.chapters.first { $0.required == store.fragments }?.title)
         }
         .confirmationDialog("提前結束將不會獲得記憶碎片。", isPresented: $confirmStop, titleVisibility: .visible) {
             Button("結束專注", role: .destructive) { store.abandon() }

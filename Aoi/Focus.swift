@@ -28,11 +28,16 @@ struct Season: Decodable {
         let id: String
         let title: String
         let required: Int
+        let pages: [String]
+
+        func unlocked(with fragments: Int) -> Bool { fragments >= required }
     }
     struct Choice: Decodable, Identifiable {
         let id: String
         let title: String
         let reply: String
+        let followUp: String
+        let goal: String
     }
     let id: String
     let title: String
@@ -44,7 +49,12 @@ struct Season: Decodable {
         guard let url = Bundle.main.url(forResource: "Season01", withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        let season = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        guard season.chapters.allSatisfy({ !$0.pages.isEmpty }),
+              Set(season.chapters.map(\.id)).count == season.chapters.count else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return season
     }
 }
 

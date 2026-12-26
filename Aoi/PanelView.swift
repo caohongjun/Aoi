@@ -5,8 +5,11 @@ struct PanelView: View {
     let panel: Panel
     let store: FocusStore
     let season: Season
+    @Binding var goal: String
     @Environment(\.dismiss) private var dismiss
-    @State private var reply: String?
+    @State private var reply: Season.Choice?
+    @State private var chapter: Season.Chapter?
+    @AppStorage("outfit") private var outfit = Outfit.ivory
     @AppStorage("lastChoice") private var lastChoice = ""
 
     var body: some View {
@@ -39,19 +42,21 @@ struct PanelView: View {
         .presentationDetents([.fraction(0.51), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.ink)
+        .sheet(item: $chapter) { item in ChapterReader(chapter: item) }
     }
 
     @ViewBuilder private var chat: some View {
         let greetings = season.greetings
         let greeting = greetings.isEmpty ? "嗨，今天過得好嗎？" : greetings[store.fragments % greetings.count]
         Text("葵  ·  Aoi").foregroundStyle(Color.honey)
-        Text(reply ?? greeting)
+        let previous = season.choices.first { $0.id == lastChoice }
+        Text(reply?.reply ?? previous?.followUp ?? greeting)
             .font(.title3).lineSpacing(5)
         if reply == nil {
             ForEach(season.choices.sorted { $0.id == lastChoice && $1.id != lastChoice }) { choice in
                 Button {
                     lastChoice = choice.id
-                    reply = choice.reply
+                    reply = choice
                 } label: {
                     HStack {
                         Text(choice.title)
@@ -60,8 +65,14 @@ struct PanelView: View {
                     }.rowStyle()
                 }.buttonStyle(.plain)
             }
-        } else {
-            Button("再聊聊") { reply = nil }.buttonStyle(.bordered)
+        } else if let reply {
+            if !reply.goal.isEmpty {
+                Button("設為這次目標") {
+                    goal = reply.goal
+                    dismiss()
+                }.buttonStyle(.borderedProminent).foregroundStyle(Color.ink)
+            }
+            Button("再聊聊") { self.reply = nil }.buttonStyle(.bordered)
             Button("回到畫室") { dismiss() }.buttonStyle(.bordered)
         }
     }
@@ -70,16 +81,7 @@ struct PanelView: View {
         Text("第一季  ·  \(season.title)").font(.title3)
         Label("\(store.fragments) 枚記憶碎片", systemImage: "sparkles").foregroundStyle(Color.honey)
         ForEach(season.chapters) { chapter in
-            let unlocked = store.fragments >= chapter.required
-            HStack {
-                Image(systemName: unlocked ? "book" : "lock")
-                Text(chapter.title)
-                Spacer()
-                Text(unlocked ? "故事籌備中" : "\(store.fragments) / \(chapter.required)")
-                    .font(.footnote)
-            }
-            .rowStyle()
-            .opacity(unlocked ? 1 : 0.68)
+            ChapterRow(chapter: chapter, fragments: store.fragments) { self.chapter = chapter }
         }
     }
 
@@ -108,12 +110,100 @@ struct PanelView: View {
     }
 
     private var wardrobe: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label("米白針織衫  ·  穿著中", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(Color.honey)
-            Label("向日葵髮夾  ·  配戴中", systemImage: "sun.max")
-            Text("新的穿搭正在準備中。").foregroundStyle(.secondary)
-        }.rowStyle()
+        HStack(spacing: 14) {
+            ForEach(Outfit.allCases, id: \.self) { item in
+                Button { outfit = item } label: {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Image(item.asset(.idle)).resizable().scaledToFill()
+                            .frame(height: 138, alignment: .center).clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                        Label(item.name, systemImage: outfit == item ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(outfit == item ? Color.honey : .paper)
+                        Text(item.accessory).font(.caption).foregroundStyle(.secondary)
+                    }.frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.name)
+                .accessibilityIdentifier("outfit." + item.rawValue)
+                .accessibilityAddTraits(outfit == item ? .isSelected : [])
+            }
+        }
+    }
+}
+
+private struct ChapterRow: View {
+    let chapter: Season.Chapter
+    let fragments: Int
+    let open: () -> Void
+    @AppStorage private var read: Bool
+    @AppStorage private var bookmark: Int
+
+    init(chapter: Season.Chapter, fragments: Int, open: @escaping () -> Void) {
+        self.chapter = chapter
+        self.fragments = fragments
+        self.open = open
+        _read = AppStorage(wrappedValue: false, "read." + chapter.id)
+        _bookmark = AppStorage(wrappedValue: 0, "bookmark." + chapter.id)
+    }
+
+    var body: some View {
+        let unlocked = chapter.unlocked(with: fragments)
+        Button(action: open) {
+            HStack {
+                Image(systemName: unlocked ? "book" : "lock")
+                Text(chapter.title)
+                Spacer()
+                Text(unlocked ? (bookmark > 0 ? "繼續閱讀" : (read ? "重讀" : "閱讀"))
+                     : "\(fragments) / \(chapter.required)").font(.footnote)
+            }.rowStyle()
+        }
+        .buttonStyle(.plain)
+        .disabled(!unlocked)
+        .opacity(unlocked ? 1 : 0.65)
+        .accessibilityIdentifier(chapter.id)
+    }
+}
+
+private struct ChapterReader: View {
+    let chapter: Season.Chapter
+    @AppStorage private var read: Bool
+    @AppStorage private var bookmark: Int
+    @Environment(\.dismiss) private var dismiss
+
+    init(chapter: Season.Chapter) {
+        self.chapter = chapter
+        _read = AppStorage(wrappedValue: false, "read." + chapter.id)
+        _bookmark = AppStorage(wrappedValue: 0, "bookmark." + chapter.id)
+    }
+
+    var body: some View {
+        let index = max(0, min(bookmark, chapter.pages.count - 1))
+        let last = index + 1 >= chapter.pages.count
+        VStack(alignment: .leading, spacing: 24) {
+            HStack {
+                Text(chapter.title).font(.title2.bold())
+                Spacer()
+                Button("稍後再讀") { dismiss() }
+            }
+            Text("試讀  ·  \(index + 1) / \(chapter.pages.count)").foregroundStyle(Color.honey)
+            ScrollView {
+                Text(chapter.pages[index]).font(.title3).lineSpacing(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }.id(index)
+            HStack {
+                Button("上一頁") { bookmark = index - 1 }.disabled(index == 0)
+                Spacer()
+                Button(last ? "讀完了" : "下一頁") {
+                    if last {
+                        read = true
+                        bookmark = 0
+                        dismiss()
+                    } else { bookmark = index + 1 }
+                }.buttonStyle(.borderedProminent).foregroundStyle(Color.ink)
+            }
+        }
+        .padding(28).tint(.honey).foregroundStyle(Color.paper)
+        .presentationBackground(Color.ink).presentationDetents([.medium, .large])
     }
 }
 
@@ -129,11 +219,20 @@ private struct SettingsView: View {
     @AppStorage("keepAwake") private var keepAwake = false
     @AppStorage("reminders") private var reminders = false
     @AppStorage("demo") private var demo = false
+    @AppStorage("surf") private var surf = false
+    @AppStorage("volume") private var volume = 0.45
     @State private var blocked = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(spacing: 22) {
+            Toggle("海浪聲", isOn: $surf)
+            if surf {
+                Slider(value: $volume, in: 0...1) {
+                    Text("海浪音量")
+                } minimumValueLabel: { Image(systemName: "speaker") }
+                maximumValueLabel: { Image(systemName: "speaker.wave.3") }
+            }
             Toggle("畫室光影", isOn: $effects)
             Toggle("專注時保持螢幕亮起", isOn: $keepAwake)
             Toggle("專注結束通知", isOn: Binding(get: { reminders }, set: { enabled in
@@ -160,12 +259,16 @@ private struct SettingsView: View {
 
 struct RewardView: View {
     let fragments: Int
+    let newChapter: String?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(Color.honey)
             Text("專注完成").font(.title2.bold())
             Text("記憶碎片 +1  ·  已收集 \(fragments) 枚")
+            if let newChapter {
+                Text("已解鎖「\(newChapter)」").foregroundStyle(Color.honey)
+            }
             Button("收下碎片") { dismiss() }
                 .padding(.horizontal, 40).padding(.vertical, 13)
                 .background(Color.honey, in: Capsule()).foregroundStyle(Color.ink)

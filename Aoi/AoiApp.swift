@@ -36,6 +36,7 @@ struct AoiApp: App {
         WindowGroup {
             if let store, let season {
                 HomeView(store: store, season: season)
+                    .modifier(AmbienceModifier())
                     .environment(\.locale, Locale(identifier: "zh_TW"))
                     .preferredColorScheme(.dark)
             } else {

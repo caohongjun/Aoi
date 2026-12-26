@@ -9,3 +9,12 @@ Edit the current frame to a matching focus-mode still. Preserve composition, cam
 
 ## Aoi/Assets.xcassets/AppIcon.appiconset/Icon.png
 Make a 1024x1024 square iOS app icon, full bleed with no rounded corners, no borders. A beautiful polished simplified 2D anime close portrait of the same character Aoi from this artwork. Fill square with her warmly smiling face, bright gray eyes and indigo hair with a very clear big golden sunflower barrette. Peach sunset flat warm background and rim light, clear bold silhouette and clean contours that read well even at 60 pixels; minimal detail. NO lettering or UI. Fully opaque.
+
+## 0.2 · TealIdle、TealDrawing
+Carefully edit the attached original anime illustration. Wardrobe change only. Keep all pixels outside the clothing and hairclip as close to the original as possible. Change Aoi's ivory cardigan, blue shirt and neck ribbon to a cozy solid ocean teal oversized long sleeve pullover sweatshirt with ribbed cuffs and a small white embroidered daisy on the chest. Replace the golden sunflower hair clip with a white daisy hair clip. Keep the same young adult, exact head pose, gaze, expression, eyelids, same hands and pencil, same desk, wood at bottom, entire foreground and sky, exact placement and scale, sunset lighting and colors, tall 872x1804 full bleed mobile wallpaper. No user interface or text. Do not add or remove any other objects.
+
+## 0.2 · AoiBlink
+Make an exact blink frame for this original 2D anime character game asset. ONLY edit eyelids on face so that both eyes are fully closed in a natural gentle blink, beautiful simple dark closed eyelash lines. Everything else, face angle, eyebrow position, mouth, composition, silhouette, skin color, hair strands, clothes, light and background must stay perfectly aligned to the source. No UI. Same tall portrait, 872 by 1804.
+
+## 0.2 · Surf.wav
+Sound 生成海浪环境音，后期交叉淡化首尾并调整响度，用于前台循环。

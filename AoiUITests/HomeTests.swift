@@ -2,6 +2,51 @@ import XCTest
 
 final class HomeTests: XCTestCase {
     @MainActor
+    private func waitUntilDismissed(_ element: XCUIElement) {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        wait(for: [gone], timeout: 6)
+    }
+
+    @MainActor
+    func testReadAndDress() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
+        app.buttons["故事"].tap()
+        XCTAssertFalse(app.buttons["s01.01"].isEnabled)
+        app.buttons["s01.prologue"].tap()
+        app.buttons["下一頁"].tap()
+        app.buttons["稍後再讀"].tap()
+        waitUntilDismissed(app.buttons["稍後再讀"])
+        app.buttons["s01.prologue"].tap()
+        XCTAssertTrue(app.staticTexts["試讀  ·  2 / 3"].waitForExistence(timeout: 5))
+        app.buttons["下一頁"].tap()
+        app.buttons["讀完了"].tap()
+        waitUntilDismissed(app.buttons["讀完了"])
+        XCTAssertTrue(app.buttons["s01.prologue"].label.contains("重讀"))
+        app.buttons["關閉"].tap()
+        waitUntilDismissed(app.buttons["關閉"])
+        app.buttons["衣櫃"].tap()
+        XCTAssertTrue(app.buttons["outfit.teal"].waitForExistence(timeout: 5))
+        app.buttons["outfit.teal"].tap()
+        XCTAssertTrue(app.buttons["outfit.teal"].isSelected)
+        app.buttons["關閉"].tap()
+        waitUntilDismissed(app.buttons["關閉"])
+        app.buttons["衣櫃"].tap()
+        XCTAssertTrue(app.buttons["outfit.teal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["outfit.teal"].isSelected)
+        app.buttons["outfit.ivory"].tap()
+        app.buttons["關閉"].tap()
+        waitUntilDismissed(app.buttons["關閉"])
+        app.buttons["聊天"].firstMatch.tap()
+        app.buttons["我想讀點書"].tap()
+        app.buttons["設為這次目標"].tap()
+        waitUntilDismissed(app.buttons["關閉"])
+        XCTAssertEqual(app.textFields["goal"].value as? String, "讀書")
+    }
+    @MainActor
     func testHomeAndCompletion() {
         continueAfterFailure = false
         let app = XCUIApplication()

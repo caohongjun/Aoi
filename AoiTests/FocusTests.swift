@@ -1,5 +1,6 @@
 import SwiftData
 import UIKit
+import AVFoundation
 import XCTest
 @testable import Aoi
 
@@ -48,12 +49,26 @@ final class FocusTests: XCTestCase {
         XCTAssertEqual(season.chapters.map(\.required), [0, 3, 8, 15, 24])
         XCTAssertEqual(Set(season.chapters.map(\.id)).count, season.chapters.count)
         XCTAssertFalse(season.choices.isEmpty)
+        for chapter in season.chapters {
+            XCTAssertFalse(chapter.pages.isEmpty)
+            XCTAssertFalse(chapter.unlocked(with: chapter.required - 1))
+            XCTAssertTrue(chapter.unlocked(with: chapter.required))
+        }
+    }
+
+    func testAmbientLoop() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Surf", withExtension: "wav"))
+        let player = try AVAudioPlayer(contentsOf: url)
+        XCTAssertEqual(player.duration, 17, accuracy: 0.01)
     }
 
     func testBothPosesAvailable() throws {
-        for pose in [AoiPose.idle, .drawing] {
-            let image = try XCTUnwrap(UIImage(named: pose.rawValue))
-            XCTAssertGreaterThan(image.size.height, image.size.width)
+        let reference = try XCTUnwrap(UIImage(named: "AoiBlink"))
+        for outfit in Outfit.allCases {
+            for pose in [AoiPose.idle, .drawing] {
+                let image = try XCTUnwrap(UIImage(named: outfit.asset(pose)))
+                XCTAssertEqual(image.size, reference.size)
+            }
         }
     }
 }
