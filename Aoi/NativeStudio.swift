@@ -1,5 +1,10 @@
 import SwiftUI
 
+private extension AoiArtwork {
+    static let ivorySet = AoiArtwork(teal: false) { UIImage(named: $0)?.cgImage }
+    static let tealSet = AoiArtwork(teal: true) { UIImage(named: $0)?.cgImage }
+}
+
 /// The clock stops redrawing when a sheet covers the studio or the app goes inactive.
 struct NativeStudio: View {
     let pose: AoiPose
@@ -16,27 +21,27 @@ struct NativeStudio: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack {
-                Image("EmptyStudio")
-                    .resizable().scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !running)) { timeline in
+            if let art = outfit == .teal ? AoiArtwork.tealSet : AoiArtwork.ivorySet {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !running)) { _ in
                     let motion = sample(at: paused ?? ProcessInfo.processInfo.systemUptime)
-                    let isTeal = outfit == .teal
-                    Canvas(rendersAsynchronously: true) { context, size in
+                    Canvas(opaque: true, rendersAsynchronously: true) { context, size in
                         context.withCGContext { c in
                             let scale = max(size.width/872, size.height/1804)
                             c.translateBy(x:(size.width-872*scale)/2, y:(size.height-1804*scale)/2)
                             c.scaleBy(x:scale,y:scale)
-                            AoiPainter(c:c,m:motion,teal:isTeal).draw()
+                            AoiPainter(c: c, m: motion, art: art).draw()
                         }
                     }
                 }
+            } else {
+                Image(outfit.asset(pose))
+                    .resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
             }
         }
         .ignoresSafeArea()
-        .onChange(of: pose) { _, _ in changed = ProcessInfo.processInfo.systemUptime }
+        .onChange(of: pose) { _, _ in changed = paused ?? ProcessInfo.processInfo.systemUptime }
         .onChange(of: running, initial: true) { _, isRunning in
             let now = ProcessInfo.processInfo.systemUptime
             if isRunning, let paused {

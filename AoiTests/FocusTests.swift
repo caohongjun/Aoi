@@ -14,15 +14,36 @@ final class FocusTests: XCTestCase {
         }
         XCTAssertEqual(frames.first!.tip, frames.last!.tip)
         XCTAssertEqual(frames.first!.breath, frames.last!.breath, accuracy: 0.0001)
-        XCTAssertTrue(frames.contains { $0.openness < 0.05 })
-        XCTAssertTrue(frames.contains { $0.gaze > 0.9 && $0.nod < 0.1 })
-        XCTAssertTrue(frames.contains { $0.nod == 1 && $0.lift == 0 })
-        for frame in frames where frame.lift == 0 {
-            XCTAssertEqual(frame.tip, AoiMotion.ink(frame.stroke))
+        XCTAssertEqual(frames.first!.pose, frames.last!.pose)
+        let changes = zip(frames, frames.dropFirst()).compactMap { before, after in
+            before.pose == after.pose ? nil : after.pose
+        }
+        XCTAssertEqual(changes, [.blink, .idle, .blink, .turn, .drawing, .turn, .blink, .idle, .blink, .idle])
+        XCTAssertTrue(frames.contains { $0.pose == .drawing && $0.lift == 0 })
+        for frame in frames {
+            if frame.lift == 0 {
+                XCTAssertEqual(frame.pose, .drawing)
+                XCTAssertEqual(frame.tip, AoiMotion.ink(frame.stroke))
+            }
+            let tip = AoiMotion.pencil.applying(frame.handTransform)
+            XCTAssertEqual(tip.x, frame.tip.x, accuracy: 0.001)
+            XCTAssertEqual(tip.y, frame.tip.y, accuracy: 0.001)
+            let cap = CGPoint(x: 238, y: 773).applying(frame.handTransform)
+            XCTAssertEqual(hypot(cap.x - tip.x, cap.y - tip.y), hypot(68.0, 199.0), accuracy: 0.001)
         }
         for (previous, current) in zip(frames, frames.dropFirst()) {
-            XCTAssertLessThan(abs(previous.nod - current.nod), 0.06)
-            XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 14)
+            XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 3)
+        }
+    }
+
+    func testLongFocusGlance() {
+        var previous = AoiMotion(time: 0, mode: .working, elapsed: 0)
+        for frame in 1...4800 {
+            let t = Double(frame) / 30
+            let current = AoiMotion(time: t, mode: .working, elapsed: t)
+            if current.pose != .drawing { XCTAssertEqual(current.lift, 1) }
+            XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 3)
+            previous = current
         }
     }
 
@@ -85,6 +106,9 @@ final class FocusTests: XCTestCase {
     func testBothPosesAvailable() throws {
         let reference = try XCTUnwrap(UIImage(named: "AoiBlink"))
         for outfit in Outfit.allCases {
+            let turn = try XCTUnwrap(UIImage(named: outfit == .ivory ? "AoiTurn" : "TealTurn"))
+            XCTAssertEqual(reference.size, turn.size)
+            XCTAssertNotNil(AoiArtwork(teal: outfit == .teal) { UIImage(named: $0)?.cgImage })
             for pose in [AoiPose.idle, .drawing] {
                 let image = try XCTUnwrap(UIImage(named: outfit.asset(pose)))
                 XCTAssertEqual(image.size, reference.size)

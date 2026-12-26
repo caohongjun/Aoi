@@ -14,6 +14,13 @@ final class HomeTests: XCTestCase {
         preview.name = "NativePreview"
         preview.lifetime = .keepAlways
         add(preview)
+        app.buttons["海藍上衣"].tap()
+        Thread.sleep(forTimeInterval: 2.5)
+        let working = XCTAttachment(screenshot: app.screenshot())
+        working.name = "TealDrawingPreview"
+        working.lifetime = .keepAlways
+        add(working)
+        app.buttons["米白針織衫"].tap()
         app.buttons["switchMotion"].tap()
         waitUntilDismissed(app.buttons["switchMotion"])
         XCTAssertTrue(app.buttons["start"].exists)
@@ -42,6 +49,7 @@ final class HomeTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
         app.buttons["故事"].tap()
+        XCTAssertTrue(app.buttons["s01.01"].waitForExistence(timeout: 6))
         XCTAssertFalse(app.buttons["s01.01"].isEnabled)
         app.buttons["s01.prologue"].tap()
         app.buttons["下一頁"].tap()

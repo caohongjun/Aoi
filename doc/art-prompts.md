@@ -24,3 +24,13 @@ Sound 生成海浪环境音，后期交叉淡化首尾并调整响度，用于�
 内置图像生成工具编辑 AoiIdle，供原生动画作为静态背景。角色和动作由 Swift 绘制。
 
 Prepare one clean background plate for animation by removing the entire human character from the given original 872x1804 tall illustration. Remove all of the girl including all hair, face, body, sweater, arms, hands, and ONLY the pencil currently gripped in the hand touching the page. Leave a simple empty wood chair with a low curved backrest at the right of center. Restore the room, window, shelf and unobtrusive dark details behind her. Crucial: preserve the original open sketchbook and its sketch of the seaside and instant photo on the desk in EXACTLY the same position, orientation and scale. Keep the golden light on the left, navy mug, desk, books, sunset, drooping leaves, bookshelf, other loose pencil lying horizontally and ALL other original background details, preserving the same camera perspective. The paper around where the pencil tip used to be should now be mostly blank for drawing. No people, no parts of people, no silhouettes, no other characters, no faces. No writing, no text, no UI. Keep the same high quality crisp painted Japanese anime visual novel illustration and aspect ratio.
+
+## 0.3.1 · AoiTurn、TealTurn
+
+AoiTurn（参考 AoiIdle、AoiDrawing）
+
+Create one in-between animation frame for an original anime game character. Image 1 is the starting keyframe, image 2 is the end. Match the exact same 872×1804 portrait composition, framing, palette, and illumination. Edit only the girl's head and neck. Draw the moment halfway between these two poses. She has turned her face partway toward the lower left, in a gentle three-quarter view, chin lowered slightly, both eyes still visible and softly CLOSED in a blink. Her nose is exactly halfway between the noses of the two references. Head position, ear, hairclip also halfway. Preserve her face, indigo hair, accessory, ponytail shape, outfit, hands, pencil position, artwork, sky, window, background, desk, every other detail. This must be a single very high-quality, sharp hand-painted anime frame. No grids, UI, text, motion lines or motion blur.
+
+TealTurn（参考 AoiTurn、TealDrawing）
+
+Wardrobe edit of Image 1 only. Use image 2 as a reference for CLOTHING AND ACCESSORIES ONLY. Keep the exact head angle from image 1, both eyes closed, lashes and hair, relaxed smile, face in a gentle three-quarter view facing midway down-left. Keep everything else including all background, camera frame and hand placement identical to image 1. Change her ivory sweater and shirt to the exact same cozy ocean teal pullover and tiny embroidered white daisy as in image 2. Change the yellow flower hair pin to a white daisy in the same position. Same 872x1804 vertical frame. No text or UI.

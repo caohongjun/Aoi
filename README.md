@@ -14,11 +14,13 @@
 
 ## 体验
 
-### 0.3 原生动画试播
+### 0.3.1 原生动画试播
 
 点击首页顶部的圆形播放按钮，观看 [12 秒动作样片](doc/preview/Aoi-Preview.mp4)。可以切换衣服并点「在畫室使用動畫」启用，或在设置中关闭「原生角色動畫」回到原版插画。试播不启动专注或发放碎片。衣柜选择会保留。系统「减少动态效果」开启时暂停动画。
 
-画室底图由 A 版分离，角色是为测试动作重绘的矢量版本。使用 SwiftUI Canvas 和 Core Graphics，无 Cubism 运行库或模型。动作由 [AoiMotion](Aoi/AoiMotion.swift) 控制，[AoiPainter](Aoi/AoiPainter.swift) 分层绘制角色。正式专注期间会有更长的连续绘画时间。当前笔迹用于模拟短线练习，不会保存。
+动画沿用 A 版原画。两套服装各有抬头、闭眼转头和低头三张姿势图。转头采用短暂的逐帧切换，头发、脸和颈肩始终在同一层。握笔的手、笔和袖口一起平移和旋转。笔迹只用于模拟短线练习，不会保存。
+
+[AoiMotion](Aoi/AoiMotion.swift) 控制眨眼、呼吸、抬头和落笔时间。[AoiPainter](Aoi/AoiPainter.swift) 使用 Core Graphics 缓存局部图层，在 SwiftUI Canvas 中合成。正式专注时会长时间连续作画，偶尔抬头。当前版本没有接入 Live2D，也不支持自由角度转头。
 
 在安装了 FFmpeg 的 macOS 上从仓库根目录运行 `bash Tools/preview.sh` 导出无界面竖版视频到 `.build/motion/Aoi-Preview.mp4`。加参数 `--teal` 导出海蓝色穿搭。视频和手机共用绘制逻辑，视频裁掉下方界面区域并按 30 fps 离线输出。
 
