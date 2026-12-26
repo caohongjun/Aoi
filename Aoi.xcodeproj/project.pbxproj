@@ -7,8 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A6CC5C89069780A969EA03A /* AoiMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140D61DD16BE9490686E1AA5 /* AoiMotion.swift */; };
+		183B2D085306B26BD9F4436B /* NativeStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C47E9889251B71AEA844AA /* NativeStudio.swift */; };
 		21E0A1E05E6905C9AB185F27 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58672ECC0739B84D099E9BDA /* HomeView.swift */; };
 		445189752B54C5A4B75B2915 /* Season01.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F3AD5F009A8999CA29B6DD1 /* Season01.json */; };
+		5BDEDD42BCAAAE9CE836DCBD /* AoiPainter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5BDDC51925B88A25F6C447 /* AoiPainter.swift */; };
 		6941847DEF8E499453857DBE /* AoiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07EE04C9634125304D866645 /* AoiApp.swift */; };
 		6D90A398ED2DA854858F57D0 /* FocusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF5458ED514F0AFCFF051BE /* FocusTests.swift */; };
 		6E5240E36308BB70EE6D386C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CEF6C14413483680461D38A8 /* Assets.xcassets */; };
@@ -39,10 +42,13 @@
 
 /* Begin PBXFileReference section */
 		07EE04C9634125304D866645 /* AoiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AoiApp.swift; sourceTree = "<group>"; };
+		140D61DD16BE9490686E1AA5 /* AoiMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AoiMotion.swift; sourceTree = "<group>"; };
+		1A5BDDC51925B88A25F6C447 /* AoiPainter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AoiPainter.swift; sourceTree = "<group>"; };
 		38B28EA2BB35FF1D8D451769 /* Ambience.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ambience.swift; sourceTree = "<group>"; };
 		3F3AD5F009A8999CA29B6DD1 /* Season01.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Season01.json; sourceTree = "<group>"; };
 		49748A695A71D32F275EB1F0 /* Surf.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = Surf.wav; sourceTree = "<group>"; };
 		4B7C49570FEB2E6ED52C2F05 /* Aoi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Aoi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		57C47E9889251B71AEA844AA /* NativeStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeStudio.swift; sourceTree = "<group>"; };
 		58672ECC0739B84D099E9BDA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		8588CBB8AF2032C5228C068D /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
 		8BF5458ED514F0AFCFF051BE /* FocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTests.swift; sourceTree = "<group>"; };
@@ -85,9 +91,12 @@
 			children = (
 				38B28EA2BB35FF1D8D451769 /* Ambience.swift */,
 				07EE04C9634125304D866645 /* AoiApp.swift */,
+				140D61DD16BE9490686E1AA5 /* AoiMotion.swift */,
+				1A5BDDC51925B88A25F6C447 /* AoiPainter.swift */,
 				CEF6C14413483680461D38A8 /* Assets.xcassets */,
 				C4996D299170C77948D87E82 /* Focus.swift */,
 				58672ECC0739B84D099E9BDA /* HomeView.swift */,
+				57C47E9889251B71AEA844AA /* NativeStudio.swift */,
 				AB2AF4523D01597F695953D8 /* PanelView.swift */,
 				8588CBB8AF2032C5228C068D /* StudioView.swift */,
 				26ADB648EA952C5164D8B71F /* Resources */,
@@ -250,8 +259,11 @@
 			files = (
 				E601E1C1D5CC2B24729E8A3D /* Ambience.swift in Sources */,
 				6941847DEF8E499453857DBE /* AoiApp.swift in Sources */,
+				0A6CC5C89069780A969EA03A /* AoiMotion.swift in Sources */,
+				5BDEDD42BCAAAE9CE836DCBD /* AoiPainter.swift in Sources */,
 				919E7EE924777C84D5C60204 /* Focus.swift in Sources */,
 				21E0A1E05E6905C9AB185F27 /* HomeView.swift in Sources */,
+				183B2D085306B26BD9F4436B /* NativeStudio.swift in Sources */,
 				FAB72C0CF5E26E8E050B69C6 /* PanelView.swift in Sources */,
 				C0FD94B12E902D5FE07E4A78 /* StudioView.swift in Sources */,
 			);
@@ -324,7 +336,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -344,7 +356,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -392,7 +404,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -406,7 +418,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

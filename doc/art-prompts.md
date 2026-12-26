@@ -18,3 +18,9 @@ Make an exact blink frame for this original 2D anime character game asset. ONLY 
 
 ## 0.2 · Surf.wav
 Sound 生成海浪环境音，后期交叉淡化首尾并调整响度，用于前台循环。
+
+## 0.3 · Aoi/Assets.xcassets/EmptyStudio.imageset/EmptyStudio.png
+
+内置图像生成工具编辑 AoiIdle，供原生动画作为静态背景。角色和动作由 Swift 绘制。
+
+Prepare one clean background plate for animation by removing the entire human character from the given original 872x1804 tall illustration. Remove all of the girl including all hair, face, body, sweater, arms, hands, and ONLY the pencil currently gripped in the hand touching the page. Leave a simple empty wood chair with a low curved backrest at the right of center. Restore the room, window, shelf and unobtrusive dark details behind her. Crucial: preserve the original open sketchbook and its sketch of the seaside and instant photo on the desk in EXACTLY the same position, orientation and scale. Keep the golden light on the left, navy mug, desk, books, sunset, drooping leaves, bookshelf, other loose pencil lying horizontally and ALL other original background details, preserving the same camera perspective. The paper around where the pencil tip used to be should now be mostly blank for drawing. No people, no parts of people, no silhouettes, no other characters, no faces. No writing, no text, no UI. Keep the same high quality crisp painted Japanese anime visual novel illustration and aspect ratio.

@@ -6,6 +6,26 @@ import XCTest
 
 @MainActor
 final class FocusTests: XCTestCase {
+    func testPreviewLoop() throws {
+        XCTAssertNotNil(UIImage(named: "EmptyStudio"))
+        let frames = (0...360).map { frame -> AoiMotion in
+            let time = Double(frame) / 30
+            return AoiMotion(time: time, mode: .preview, elapsed: time)
+        }
+        XCTAssertEqual(frames.first!.tip, frames.last!.tip)
+        XCTAssertEqual(frames.first!.breath, frames.last!.breath, accuracy: 0.0001)
+        XCTAssertTrue(frames.contains { $0.openness < 0.05 })
+        XCTAssertTrue(frames.contains { $0.gaze > 0.9 && $0.nod < 0.1 })
+        XCTAssertTrue(frames.contains { $0.nod == 1 && $0.lift == 0 })
+        for frame in frames where frame.lift == 0 {
+            XCTAssertEqual(frame.tip, AoiMotion.ink(frame.stroke))
+        }
+        for (previous, current) in zip(frames, frames.dropFirst()) {
+            XCTAssertLessThan(abs(previous.nod - current.nod), 0.06)
+            XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 14)
+        }
+    }
+
     private let start = Date(timeIntervalSince1970: 1700000000)
 
     private func database() throws -> ModelContainer {

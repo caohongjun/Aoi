@@ -31,6 +31,7 @@ struct HomeView: View {
     @AppStorage("keepAwake") private var keepAwake = false
     @AppStorage("demo") private var demo = false
     @State private var panel: Panel?
+    @State private var showPreview = ProcessInfo.processInfo.arguments.contains("-preview-motion")
     @State private var confirmStop = false
     @State private var goal = ""
     @State private var now = Date.now
@@ -47,7 +48,7 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             StudioView(pose: store.active == nil ? .idle : .drawing,
-                       animate: effects && !reduceMotion && phase == .active && panel == nil)
+                       animate: effects && !reduceMotion && phase == .active && panel == nil && !showPreview)
             VStack(spacing: 0) {
                 header
                 Spacer(minLength: 0)
@@ -68,6 +69,9 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .background(Color.ink.ignoresSafeArea())
         .statusBarHidden()
+        .fullScreenCover(isPresented: $showPreview) {
+            MotionPreview()
+        }
         .sheet(item: $panel) { selected in
             PanelView(panel: selected, store: store, season: season, goal: $goal)
         }
@@ -121,6 +125,11 @@ struct HomeView: View {
             Image(systemName: "sun.max.fill").foregroundStyle(Color.honey)
             Spacer()
             if store.active == nil {
+                Button { showPreview = true } label: {
+                    Image(systemName: "play.circle").font(.title2).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("動作預覽")
+                .accessibilityIdentifier("motionPreview")
                 Button { panel = .story } label: {
                     Label("\(store.fragments)", systemImage: "sparkles")
                         .font(.callout.weight(.medium))

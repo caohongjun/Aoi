@@ -2,6 +2,33 @@ import XCTest
 
 final class HomeTests: XCTestCase {
     @MainActor
+    func testPreviewAndToggle() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["motionPreview"].waitForExistence(timeout: 15))
+        app.buttons["motionPreview"].tap()
+        XCTAssertTrue(app.buttons["switchMotion"].waitForExistence(timeout: 5))
+        let preview = XCTAttachment(screenshot: app.screenshot())
+        preview.name = "NativePreview"
+        preview.lifetime = .keepAlways
+        add(preview)
+        app.buttons["switchMotion"].tap()
+        waitUntilDismissed(app.buttons["switchMotion"])
+        XCTAssertTrue(app.buttons["start"].exists)
+        let home = XCTAttachment(screenshot: app.screenshot())
+        home.name = "NativeHome"
+        home.lifetime = .keepAlways
+        add(home)
+        app.buttons["motionPreview"].tap()
+        XCTAssertTrue(app.buttons["switchMotion"].waitForExistence(timeout: 5))
+        app.buttons["switchMotion"].tap()
+        waitUntilDismissed(app.buttons["switchMotion"])
+        XCTAssertTrue(app.buttons["記憶碎片 0"].exists)
+    }
+
+    @MainActor
     private func waitUntilDismissed(_ element: XCUIElement) {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         wait(for: [gone], timeout: 6)

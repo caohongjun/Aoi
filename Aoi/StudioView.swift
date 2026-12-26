@@ -22,21 +22,28 @@ struct StudioView: View {
     let animate: Bool
     @State private var dust = SunlightScene()
     @AppStorage("outfit") private var outfit = Outfit.ivory
+    @AppStorage("nativeMotion") private var nativeMotion = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var blinking = false
     @State private var lookingUp = false
 
     private var displayedPose: AoiPose { animate && lookingUp ? .idle : pose }
+    private var usesPainter: Bool { nativeMotion && !reduceMotion }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                Image(outfit.asset(displayedPose))
+                if usesPainter {
+                    NativeStudio(pose: pose, animate: animate)
+                } else {
+                    Image(outfit.asset(displayedPose))
                     .resizable().scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
                     .clipped()
                     .id(outfit.asset(displayedPose))
                     .transition(.opacity)
-                if animate && displayedPose == .idle {
+                }
+                if !usesPainter && animate && displayedPose == .idle {
                     // Use the same small eyelid region on both aligned outfit frames.
                     let scale = max(proxy.size.width / 872, proxy.size.height / 1804)
                     Image("AoiBlink")
@@ -63,15 +70,15 @@ struct StudioView: View {
                     .init(color: Color.ink.opacity(0.72), location: 1)
                 ], startPoint: .top, endPoint: .bottom)
             }
-            .animation(animate ? .easeInOut(duration: 0.35) : nil, value: displayedPose)
+            .animation(animate && !usesPainter ? .easeInOut(duration: 0.35) : nil, value: displayedPose)
             .animation(.easeOut(duration: 0.25), value: outfit)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .task(id: animate ? pose : nil) {
+        .task(id: animate && !usesPainter ? pose : nil) {
             lookingUp = false
             blinking = false
-            guard animate else { return }
+            guard animate && !usesPainter else { return }
             do {
                 while !Task.isCancelled {
                     if pose == .drawing {
