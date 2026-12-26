@@ -45,6 +45,15 @@ struct Season: Decodable {
     let greetings: [String]
     let choices: [Choice]
 
+    func newlyUnlocked(at fragments: Int) -> Chapter? {
+        guard fragments > 0 else { return nil }
+        return chapters.first { $0.required == fragments }
+    }
+
+    func nextChapter(after fragments: Int) -> Chapter? {
+        chapters.filter { $0.required > fragments }.min { $0.required < $1.required }
+    }
+
     static func load() throws -> Season {
         guard let url = Bundle.main.url(forResource: "Season01", withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)

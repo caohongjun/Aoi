@@ -97,6 +97,16 @@ final class FocusTests: XCTestCase {
         }
     }
 
+    func testStoryProgressAndRewards() throws {
+        let season = try Season.load()
+        XCTAssertNil(season.newlyUnlocked(at: 0))
+        for count in 0...25 {
+            let required = [3, 8, 15, 24]
+            XCTAssertEqual(season.nextChapter(after: count)?.required, required.first { $0 > count })
+            XCTAssertEqual(season.newlyUnlocked(at: count)?.required, required.contains(count) ? count : nil)
+        }
+    }
+
     func testAmbientLoop() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "Surf", withExtension: "wav"))
         let player = try AVAudioPlayer(contentsOf: url)

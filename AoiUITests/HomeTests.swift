@@ -108,16 +108,46 @@ final class HomeTests: XCTestCase {
     }
 
     @MainActor
+    func testEarnAndReadFirstChapter() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-short-session"]
+        app.launch()
+        for needed in [2, 1] {
+            XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
+            app.buttons["start"].tap()
+            XCTAssertTrue(app.staticTexts["再收集 \(needed) 枚就能解鎖下一章"].waitForExistence(timeout: 12))
+            app.buttons["收下碎片"].tap()
+            waitUntilDismissed(app.buttons["收下碎片"])
+        }
+        app.buttons["start"].tap()
+        let read = app.buttons["readUnlocked"]
+        XCTAssertTrue(read.waitForExistence(timeout: 12))
+        let unlock = XCTAttachment(screenshot: app.screenshot())
+        unlock.name = "FirstUnlock"
+        unlock.lifetime = .keepAlways
+        add(unlock)
+        read.tap()
+        XCTAssertTrue(app.staticTexts["一起的痕跡"].waitForExistence(timeout: 5))
+        app.buttons["稍後再讀"].tap()
+        waitUntilDismissed(app.buttons["稍後再讀"])
+        XCTAssertTrue(app.buttons["記憶碎片 3"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testAbandonDoesNotWriteJournal() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
+        app.textFields["goal"].tap()
+        app.textFields["goal"].typeText("Sketch\n")
         app.buttons["start"].tap()
         app.buttons["stop"].tap()
         app.buttons["結束專注"].tap()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["goal"].value as? String, "Sketch")
         app.buttons["日記"].tap()
         XCTAssertTrue(app.staticTexts["完成第一次專注後，這裡會記下你和葵一起度過的時間。"].waitForExistence(timeout: 5))
     }

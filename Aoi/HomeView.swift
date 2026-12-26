@@ -76,12 +76,18 @@ struct HomeView: View {
             PanelView(panel: selected, store: store, season: season, goal: $goal)
         }
         .sheet(isPresented: $store.showReward) {
-            RewardView(fragments: store.fragments,
-                       newChapter: season.chapters.first { $0.required == store.fragments }?.title)
+            RewardView(season: season, fragments: store.fragments)
         }
-        .confirmationDialog("提前結束將不會獲得記憶碎片。", isPresented: $confirmStop, titleVisibility: .visible) {
-            Button("結束專注", role: .destructive) { store.abandon() }
+        .confirmationDialog("要先休息一下嗎？", isPresented: $confirmStop, titleVisibility: .visible) {
+            Button("結束專注", role: .destructive) {
+                guard let session = store.active else { return }
+                let draft = session.goal
+                store.abandon()
+                if store.active == nil && !store.showReward { goal = draft }
+            }
             Button("繼續專注", role: .cancel) {}
+        } message: {
+            Text("葵「沒關係，我會幫你留著位子。」\n這次不會獲得碎片，也不會寫入日記。")
         }
         .alert("提醒", isPresented: Binding(get: { store.errorMessage != nil },
                                          set: { if !$0 { store.errorMessage = nil } })) {

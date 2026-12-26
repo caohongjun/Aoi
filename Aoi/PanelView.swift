@@ -78,8 +78,13 @@ struct PanelView: View {
     }
 
     @ViewBuilder private var story: some View {
-        Text("第一季  ·  \(season.title)").font(.title3)
-        Label("\(store.fragments) 枚記憶碎片", systemImage: "sparkles").foregroundStyle(Color.honey)
+        HStack {
+            Text("第一季  ·  \(season.title)").font(.title3)
+            Spacer()
+            Label("\(store.fragments)", systemImage: "sparkles").foregroundStyle(Color.honey)
+                .accessibilityLabel("記憶碎片 \(store.fragments) 枚")
+        }
+        ChapterProgress(season: season, fragments: store.fragments)
         ForEach(season.chapters) { chapter in
             ChapterRow(chapter: chapter, fragments: store.fragments) { self.chapter = chapter }
         }
@@ -259,24 +264,75 @@ private struct SettingsView: View {
     }
 }
 
-struct RewardView: View {
+private struct ChapterProgress: View {
+    let season: Season
     let fragments: Int
-    let newChapter: String?
-    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "sparkles").font(.largeTitle).foregroundStyle(Color.honey)
-            Text("專注完成").font(.title2.bold())
-            Text("記憶碎片 +1  ·  已收集 \(fragments) 枚")
-            if let newChapter {
-                Text("已解鎖「\(newChapter)」").foregroundStyle(Color.honey)
+        if let next = season.nextChapter(after: fragments) {
+            VStack(spacing: 8) {
+                HStack {
+                    Text("再收集 \(next.required - fragments) 枚就能解鎖下一章")
+                    Spacer()
+                    Text("\(fragments) / \(next.required)").monospacedDigit()
+                }
+                .font(.subheadline)
+                ProgressView(value: Double(fragments), total: Double(next.required))
+                    .tint(.honey).accessibilityLabel("下一章進度")
             }
-            Button("收下碎片") { dismiss() }
-                .padding(.horizontal, 40).padding(.vertical, 13)
-                .background(Color.honey, in: Capsule()).foregroundStyle(Color.ink)
+        } else {
+            Label("第一季全篇已解鎖", systemImage: "book.closed.fill")
+                .foregroundStyle(Color.honey)
         }
-        .foregroundStyle(Color.paper)
-        .presentationDetents([.height(270)])
-        .presentationBackground(Color.ink)
+    }
+}
+
+struct RewardView: View {
+    let season: Season
+    let fragments: Int
+    @Environment(\.dismiss) private var dismiss
+    @State private var reading: Season.Chapter?
+
+    var body: some View {
+        if let reading {
+            ChapterReader(chapter: reading)
+        } else {
+            let unlocked = season.newlyUnlocked(at: fragments)
+            ScrollView {
+                VStack(spacing: 18) {
+                    Label("專注完成", systemImage: "sparkles")
+                        .font(.title2.bold()).foregroundStyle(Color.honey)
+                    Text(unlocked == nil ? "「你做到了！跟你一起，我也多畫了幾筆。」" : "「謝謝你陪我。我好像又想起了一點……」")
+                        .multilineTextAlignment(.center).lineSpacing(4)
+                    VStack(spacing: 14) {
+                        Text("記憶碎片 +1  ·  已收集 \(fragments) 枚").font(.headline)
+                        if let unlocked {
+                            Text("已解鎖「\(unlocked.title)」").foregroundStyle(Color.honey)
+                        } else {
+                            ChapterProgress(season: season, fragments: fragments)
+                        }
+                    }.rowStyle()
+                    if let unlocked {
+                        Button { reading = unlocked } label: {
+                            Label("和葵一起讀", systemImage: "book")
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Color.honey, in: Capsule()).foregroundStyle(Color.ink)
+                        }
+                        .accessibilityIdentifier("readUnlocked")
+                    }
+                    Button { dismiss() } label: {
+                        Text(unlocked == nil ? "收下碎片" : "稍後再讀")
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(unlocked == nil ? Color.honey : .clear, in: Capsule())
+                            .foregroundStyle(unlocked == nil ? Color.ink : .paper)
+                    }
+                }
+                .padding(24)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.paper)
+            .presentationDetents([.height(unlocked == nil ? 330 : 378), .large])
+            .presentationBackground(Color.ink)
+        }
     }
 }
