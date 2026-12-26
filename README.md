@@ -1,0 +1,27 @@
+# Aoi With You
+
+一款原生 iPhone 竖屏陪伴游戏。单女主葵在海边画室陪你专注。界面使用繁体中文，内容和记录保存在本地。
+
+## 运行
+
+用 Xcode 打开 [Aoi.xcodeproj](Aoi.xcodeproj)，选择共享方案 Aoi 和 iOS 17 以上的 iPhone 模拟器，按 ⌘R。真机运行需要在 Signing & Capabilities 选择自己的开发团队，必要时更换 Bundle ID。无需服务端、API Key 或第三方 SDK。
+
+工程已提交。新增文件或修改构建配置时，先编辑 [project.yml](project.yml)，再用 XcodeGen 2.44.1 执行 `xcodegen generate`。在 Xcode 中按 ⌘U 运行单元测试和界面测试。
+
+## 体验
+
+- 首屏可填写目标。点击「開始專注」进入 25 分钟绘画场景。Debug 构建可在右上角设置开启「30 秒體驗模式」，它同样会计入测试设备上的日记和碎片。
+- 锁屏或切后台继续计时。返回前台按结束时间结算。提前结束不发放碎片。可以选择保持亮屏、开启本地通知或关闭光影。
+- 点击葵或「聊天」使用样例选项对话。「故事」显示章节和碎片门槛，「日記」显示完成记录。衣柜展示初始服装。
+- 本版采用两个静态姿势和环境光点，暂未提供骨骼动画、实际换装、背景音和正式剧情。卸载应用会删除本地记录。
+
+## 文件
+
+| 路径 | 内容 |
+| --- | --- |
+| [Aoi/Focus.swift](Aoi/Focus.swift) | SwiftData 会话和结算逻辑、本地通知、章节数据模型 |
+| [Aoi/Resources/Season01.json](Aoi/Resources/Season01.json) | 首季章节门槛、示例问候和选项。后续新增正文与对话节点时保持 ID 稳定 |
+| [Aoi/StudioView.swift](Aoi/StudioView.swift) | 姿势切换和 SpriteKit 光影 |
+| [doc/mobile](doc/mobile) | 四张竖版设计稿，仅作参考，不打入应用 |
+| [doc/art-prompts.md](doc/art-prompts.md) | 原型美术制作说明 |
+| [docs/ios-technology.md](docs/ios-technology.md) | 技术规划和后续动画制作要求 |

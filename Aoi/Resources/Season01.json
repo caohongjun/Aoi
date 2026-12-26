@@ -1,0 +1,17 @@
+{
+  "id": "s01",
+  "title": "找回記憶",
+  "chapters": [
+    {"id": "s01.prologue", "title": "失憶的人", "required": 0},
+    {"id": "s01.01", "title": "一起的痕跡", "required": 3},
+    {"id": "s01.02", "title": "記憶的碎片", "required": 8},
+    {"id": "s01.03", "title": "真相之日", "required": 15},
+    {"id": "s01.finale", "title": "找回與重逢", "required": 24}
+  ],
+  "greetings": ["你來啦。今天想一起做點什麼？", "窗邊的位置，幫你留著喔。", "等我畫完這一頁，就給你看！"],
+  "choices": [
+    {"id": "study", "title": "我想讀點書", "reply": "好呀。我來畫窗外的海，你讀你的書。"},
+    {"id": "work", "title": "今天要趕工", "reply": "那就從最小的一件事開始吧。我會在這裡陪你。"},
+    {"id": "rest", "title": "想先休息一下", "reply": "嗯，先喝口水，看看今天的晚霞吧。"}
+  ]
+}

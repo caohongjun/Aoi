@@ -1,0 +1,8 @@
+/concept/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+*.xcresult
+/build/
