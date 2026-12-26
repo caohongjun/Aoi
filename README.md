@@ -2,6 +2,10 @@
 
 一款原生 iPhone 竖屏陪伴游戏。单女主葵在海边画室陪你专注。界面使用繁体中文，内容和记录保存在本地。
 
+<img src="doc/screenshots/home.png" width="280" alt="模拟器首页"> <img src="doc/screenshots/focus.png" width="280" alt="专注状态">
+
+以上为 iPhone 模拟器截图，专注页使用自动化测试的短计时。
+
 ## 运行
 
 用 Xcode 打开 [Aoi.xcodeproj](Aoi.xcodeproj)，选择共享方案 Aoi 和 iOS 17 以上的 iPhone 模拟器，按 ⌘R。真机运行需要在 Signing & Capabilities 选择自己的开发团队，必要时更换 Bundle ID。无需服务端、API Key 或第三方 SDK。
