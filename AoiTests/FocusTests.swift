@@ -14,25 +14,48 @@ final class FocusTests: XCTestCase {
         }
         XCTAssertEqual(frames.first!.tip, frames.last!.tip)
         XCTAssertEqual(frames.first!.breath, frames.last!.breath, accuracy: 0.0001)
-        XCTAssertEqual(frames.first!.pose, frames.last!.pose)
-        let changes = zip(frames, frames.dropFirst()).compactMap { before, after in
-            before.pose == after.pose ? nil : after.pose
-        }
-        XCTAssertEqual(changes, [.blink, .idle, .blink, .turn, .drawing, .turn, .blink, .idle, .blink, .idle])
-        XCTAssertTrue(frames.contains { $0.pose == .drawing && $0.lift == 0 })
-        for frame in frames {
-            if frame.lift == 0 {
-                XCTAssertEqual(frame.pose, .drawing)
-                XCTAssertEqual(frame.tip, AoiMotion.ink(frame.stroke))
-            }
-            let tip = AoiMotion.pencil.applying(frame.handTransform)
-            XCTAssertEqual(tip.x, frame.tip.x, accuracy: 0.001)
-            XCTAssertEqual(tip.y, frame.tip.y, accuracy: 0.001)
-            let cap = CGPoint(x: 238, y: 773).applying(frame.handTransform)
-            XCTAssertEqual(hypot(cap.x - tip.x, cap.y - tip.y), hypot(68.0, 199.0), accuracy: 0.001)
+        XCTAssertEqual(frames.first!.focus, frames.last!.focus, accuracy: 0.0001)
+        XCTAssertEqual(frames.first!.eyeOpen, frames.last!.eyeOpen)
+        XCTAssertTrue(frames.contains { $0.eyeOpen < 0.05 })
+        XCTAssertTrue(frames.contains { $0.eyeOpen > 0.2 && $0.eyeOpen < 0.8 })
+        XCTAssertTrue(frames.contains { $0.focus == 1 && $0.lift == 0 })
+        for frame in frames where frame.lift == 0 {
+            XCTAssertEqual(frame.focus, 1)
+            XCTAssertEqual(frame.tip, AoiMotion.ink(frame.stroke))
         }
         for (previous, current) in zip(frames, frames.dropFirst()) {
+            XCTAssertLessThan(abs(previous.focus - current.focus), 0.08)
             XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 3)
+        }
+    }
+
+    func testMocRig() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Aoi", withExtension: "moc3", subdirectory: "Live2D"))
+        let bytes = try Data(contentsOf: url)
+        XCTAssertNil(bytes.prefix(32).withUnsafeBytes { aoiCreate($0.baseAddress, $0.count) })
+        let model = try XCTUnwrap(bytes.withUnsafeBytes { aoiCreate($0.baseAddress, $0.count) })
+        defer { aoiDestroy(model) }
+        XCTAssertGreaterThanOrEqual(aoiMeshCount(model), 9)
+        XCTAssertEqual(aoiParameter(model, "Unknown"), -1)
+        func snapshot() -> [Float] {
+            var out = [Float]()
+            for i in 0..<aoiMeshCount(model) {
+                let mesh = aoiMesh(model, i)
+                out.append(mesh.opacity)
+                out.append(contentsOf: UnsafeBufferPointer(start: mesh.positions, count: Int(mesh.vertexCount)*2))
+            }
+            return out
+        }
+        for name in ["ParamFocus","ParamBreath","ParamHairFront","ParamEyeBallY",
+                     "ParamEyeLOpen","ParamEyeROpen","ParamPenX","ParamPenY","ParamStroke","ParamInk"] {
+            let id = aoiParameter(model, name)
+            XCTAssertGreaterThanOrEqual(id, 0)
+            aoiSet(model, id, -100)
+            aoiUpdate(model)
+            let low = snapshot()
+            aoiSet(model, id, 100)
+            aoiUpdate(model)
+            XCTAssertFalse(low == snapshot(), "Unbound parameter: " + name)
         }
     }
 
@@ -41,7 +64,7 @@ final class FocusTests: XCTestCase {
         for frame in 1...4800 {
             let t = Double(frame) / 30
             let current = AoiMotion(time: t, mode: .working, elapsed: t)
-            if current.pose != .drawing { XCTAssertEqual(current.lift, 1) }
+            if current.focus < 0.99 { XCTAssertEqual(current.lift, 1) }
             XCTAssertLessThan(hypot(previous.tip.x - current.tip.x, previous.tip.y - current.tip.y), 3)
             previous = current
         }
@@ -116,9 +139,8 @@ final class FocusTests: XCTestCase {
     func testBothPosesAvailable() throws {
         let reference = try XCTUnwrap(UIImage(named: "AoiBlink"))
         for outfit in Outfit.allCases {
-            let turn = try XCTUnwrap(UIImage(named: outfit == .ivory ? "AoiTurn" : "TealTurn"))
-            XCTAssertEqual(reference.size, turn.size)
-            XCTAssertNotNil(AoiArtwork(teal: outfit == .teal) { UIImage(named: $0)?.cgImage })
+            let name = outfit == .ivory ? "Aoi" : "Teal"
+            XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "model3.json", subdirectory: "Live2D"))
             for pose in [AoiPose.idle, .drawing] {
                 let image = try XCTUnwrap(UIImage(named: outfit.asset(pose)))
                 XCTAssertEqual(image.size, reference.size)

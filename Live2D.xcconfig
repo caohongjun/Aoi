@@ -1,0 +1,2 @@
+// The optional SDK config is local. Clean checkouts use the bundled Purism Core.
+#include? "Cubism.local.xcconfig"

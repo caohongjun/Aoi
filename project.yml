@@ -10,16 +10,23 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 0.3.2
-    CURRENT_PROJECT_VERSION: 5
+    MARKETING_VERSION: 0.4.0
+    CURRENT_PROJECT_VERSION: 6
 targets:
   Aoi:
     type: application
     platform: iOS
-    sources: [Aoi]
+    sources:
+      - path: Aoi
+      - path: Live2D
+        type: folder
+    configFiles:
+      Debug: Live2D.xcconfig
+      Release: Live2D.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.caohongjun.Aoi
+        SWIFT_OBJC_BRIDGING_HEADER: Aoi/AoiRig.h
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_CFBundleDisplayName: Aoi
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

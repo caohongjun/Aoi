@@ -11,11 +11,12 @@ final class HomeTests: XCTestCase {
         app.buttons["motionPreview"].tap()
         XCTAssertTrue(app.buttons["switchMotion"].waitForExistence(timeout: 5))
         let preview = XCTAttachment(screenshot: app.screenshot())
-        preview.name = "NativePreview"
+        preview.name = "Live2DPreview"
         preview.lifetime = .keepAlways
         add(preview)
         app.buttons["海藍上衣"].tap()
         Thread.sleep(forTimeInterval: 2.5)
+        XCTAssertFalse(app.staticTexts["模型暫時無法載入，已切回立繪。"].exists)
         let working = XCTAttachment(screenshot: app.screenshot())
         working.name = "TealDrawingPreview"
         working.lifetime = .keepAlways
@@ -25,7 +26,7 @@ final class HomeTests: XCTestCase {
         waitUntilDismissed(app.buttons["switchMotion"])
         XCTAssertTrue(app.buttons["start"].exists)
         let home = XCTAttachment(screenshot: app.screenshot())
-        home.name = "NativeHome"
+        home.name = "StudioHome"
         home.lifetime = .keepAlways
         add(home)
         app.buttons["motionPreview"].tap()

@@ -225,7 +225,7 @@ private struct SettingsView: View {
     @AppStorage("reminders") private var reminders = false
     @AppStorage("demo") private var demo = false
     @AppStorage("surf") private var surf = false
-    @AppStorage("nativeMotion") private var nativeMotion = false
+    @AppStorage("live2D") private var live2D = true
     @AppStorage("volume") private var volume = 0.45
     @State private var blocked = false
     @Environment(\.openURL) private var openURL
@@ -239,7 +239,7 @@ private struct SettingsView: View {
                 } minimumValueLabel: { Image(systemName: "speaker") }
                 maximumValueLabel: { Image(systemName: "speaker.wave.3") }
             }
-            Toggle("原生角色動畫", isOn: $nativeMotion)
+            Toggle("Live2D 角色動畫", isOn: $live2D)
             Toggle("畫室動態效果", isOn: $effects)
             Toggle("專注時保持螢幕亮起", isOn: $keepAwake)
             Toggle("專注結束通知", isOn: Binding(get: { reminders }, set: { enabled in

@@ -6,3 +6,6 @@ DerivedData/
 .build/
 *.xcresult
 /build/
+
+/Cubism.local.xcconfig
+/Vendor/Cubism/

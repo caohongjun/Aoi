@@ -1,0 +1,22 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "Aoi.moc3",
+    "Textures": [
+      "EmptyStudio.png",
+      "AoiIdle.png",
+      "AoiGaze.png",
+      "AoiBlink.png"
+    ]
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    }
+  ]
+}

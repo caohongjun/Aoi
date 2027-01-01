@@ -34,3 +34,9 @@ Create one in-between animation frame for an original anime game character. Imag
 TealTurn（参考 AoiTurn、TealDrawing）
 
 Wardrobe edit of Image 1 only. Use image 2 as a reference for CLOTHING AND ACCESSORIES ONLY. Keep the exact head angle from image 1, both eyes closed, lashes and hair, relaxed smile, face in a gentle three-quarter view facing midway down-left. Keep everything else including all background, camera frame and hand placement identical to image 1. Change her ivory sweater and shirt to the exact same cozy ocean teal pullover and tiny embroidered white daisy as in image 2. Change the yellow flower hair pin to a white daisy in the same position. Same 872x1804 vertical frame. No text or UI.
+
+## Live2D · AoiGaze
+
+参考 AoiIdle。仅将眼周用于低头注视画本的参数绑定。
+
+Use the supplied original AoiIdle illustration as the exact animation reference. Make one precise alternate EYE EXPRESSION cel. Keep the full original 872 × 1804 portrait camera and every part of the image, including her head position and tilt, face outline, smile, nose, eyebrows, hair and sweater, the entire studio and desk, unchanged and exactly registered to the input. Change ONLY the inside of BOTH eyes and upper eyelids. Her gaze is now strongly DOWNWARD and slightly toward screen left at the pencil nib. The upper lids have relaxed halfway down, delicate dark curved eyelashes framing a thin crescent of visible grey-brown iris below them, the pupils are low and directed at the sketchbook instead of towards the viewer. Both eyes are half open, absorbed in quietly drawing. Do NOT move or rotate her head at all. No text, lettering or interface. Retain the exact warm lighting, original finely detailed anime brushwork and framing.
